@@ -2256,13 +2256,15 @@ pub fn render_diff(
 
         // Render annotation gutter markers on the shared border for new panel annotations
         if let (Some(old_a), Some(_)) = (old_area, new_area) {
-            let border_x = old_a.x + old_a.width - 1; // Right border of old panel
+            // saturating_sub guards against a zero-width/height panel (e.g. a
+            // degenerate terminal size), which would otherwise underflow u16.
+            let border_x = (old_a.x + old_a.width).saturating_sub(1); // Right border of old panel
             let content_start = old_a.y + 1; // After top border of block
             let buf = frame.buffer_mut();
 
             for &para_row in &border_marker_rows {
                 let screen_row = content_start + para_row as u16;
-                if screen_row < old_a.y + old_a.height - 1 {
+                if screen_row < (old_a.y + old_a.height).saturating_sub(1) {
                     if let Some(cell) =
                         buf.cell_mut(ratatui::layout::Position::new(border_x, screen_row))
                     {
@@ -2326,7 +2328,9 @@ pub fn render_diff(
 
         // Extend border markers through new-panel slot overlay rows on the shared border
         if let (Some(old_a), Some(_)) = (old_area, new_area) {
-            let border_x = old_a.x + old_a.width - 1;
+            // saturating_sub guards against a zero-width/height panel (e.g. a
+            // degenerate terminal size), which would otherwise underflow u16.
+            let border_x = (old_a.x + old_a.width).saturating_sub(1);
             let content_start = old_a.y + 1;
             let buf = frame.buffer_mut();
 
@@ -2336,7 +2340,7 @@ pub fn render_diff(
                         let num_rows = slot.height();
                         for row_offset in 0..num_rows {
                             let screen_row = content_start + line_pos as u16 + row_offset as u16;
-                            if screen_row < old_a.y + old_a.height - 1 {
+                            if screen_row < (old_a.y + old_a.height).saturating_sub(1) {
                                 if let Some(cell) = buf
                                     .cell_mut(ratatui::layout::Position::new(border_x, screen_row))
                                 {
